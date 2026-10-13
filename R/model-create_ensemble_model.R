@@ -97,6 +97,11 @@
 #' @param verbose Logical. Emit timestamped console progress.
 #' Default \code{TRUE}.
 #'
+#' @param project_dir Character. Path to the rENM project root. If
+#'   \code{NULL} (default), resolved via \code{\link[rENM.core]{rENM_project_dir}}.
+#'   Pass it explicitly when fitting in a parallel worker: a worker re-reads
+#'   \code{.Renviron} at startup and so cannot see a project directory the
+#'   parent set with \code{Sys.setenv()}.
 #' @param seed Integer scalar, or \code{NULL}. When supplied, the random
 #' number generator is seeded with \code{seed + year} before background
 #' points are drawn and the models are fitted, making the year's model
@@ -156,7 +161,8 @@ create_ensemble_model <- function(
     io = c("raster", "terra"),
     overwrite = TRUE,
     verbose = TRUE,
-    seed = NULL
+    seed = NULL,
+    project_dir = NULL
 ) {
   io <- match.arg(io)
 
@@ -191,7 +197,22 @@ create_ensemble_model <- function(
   }
 
   # ---- Resolve paths ----
-  project_dir <- rENM_project_dir()
+  # Taken from the caller when given. create_timeseries() fits the years in
+  # PSOCK workers, and a worker is a fresh R process that reads .Renviron at
+  # startup, which overwrites any RENM_PROJECT_DIR inherited from the parent.
+  # Resolving the project here therefore ignored the parent's setting and
+  # silently used whatever .Renviron named: create_timeseries(project_dir =)
+  # was honoured for its own paths and logging but not for the fitting, so a
+  # run against a second project read its occurrences from the first and
+  # failed with "Occurrences file not found" naming a directory the caller
+  # never asked for. Invisible whenever the two agree, which is the usual
+  # case, and reliable only because they usually do.
+  if (is.null(project_dir)) {
+    project_dir <- rENM_project_dir()
+  }
+  if (!dir.exists(project_dir)) {
+    stop("`project_dir` does not exist: ", project_dir, call. = FALSE)
+  }
   base_dir  <- file.path(project_dir, "runs", alpha_code)
   ts_dir    <- file.path(base_dir, "TimeSeries", year)
   occs_fn   <- file.path(ts_dir, "occs", sprintf("of-%d.csv", year))
@@ -373,7 +394,7 @@ create_ensemble_model <- function(
   title1 <- sprintf("%s Climatic Suitability (%d)", alpha_code, year)
 
   ps_fun <- get("plot_suitability", mode = "function")
-  p1     <- ps_fun(en, alpha_code, title = title1)
+  p1     <- ps_fun(en, alpha_code, project_dir = project_dir, title = title1)
 
   ssp_fun     <- get("save_suitability_plot", mode = "function")
   save_prefix <- file.path(model_dir, sprintf("%s-%d-Prediction", alpha_code, year))
@@ -389,7 +410,12 @@ create_ensemble_model <- function(
   title2 <- sprintf("%s Range (%d)", alpha_code, year)
 
   crm_fun <- get("create_range_map", mode = "function")
-  p2      <- crm_fun(pa, alpha_code, year = year, title = title2)
+  # project_dir passed explicitly: create_range_map() writes into
+  # <project_dir>/runs/<CODE>/TimeSeries/<year>/model/ and reads the GAP and
+  # state shapefiles from <project_dir>/data/, and a worker cannot see a
+  # project the parent set with Sys.setenv().
+  p2      <- crm_fun(pa, alpha_code, year = year, project_dir = project_dir,
+                     title = title2)
 
   n_pres <- tryCatch(nrow(as.data.frame(sp_df)), error = function(e) NA_integer_)
   n_pred <- tryCatch(raster::nlayers(pr),        error = function(e) NA_integer_)

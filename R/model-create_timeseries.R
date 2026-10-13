@@ -130,7 +130,13 @@ create_timeseries <- function(alpha_code, project_dir = NULL, seed = NULL,
 
     out <- tryCatch(
       {
-        res <- cem_fn(alpha_code, yr, seed = seed, bg_ratio = bg_ratio)
+        # project_dir is passed explicitly rather than left to the worker
+        # to resolve. A PSOCK worker is a fresh R process that reads
+        # .Renviron at startup, so it cannot see a project directory the
+        # parent set with Sys.setenv(), and this argument was previously
+        # honoured for base_dir and the log but not for the fitting.
+        res <- cem_fn(alpha_code, yr, seed = seed, bg_ratio = bg_ratio,
+                      project_dir = project_dir)
         list(
           ok      = TRUE,
           year    = yr,

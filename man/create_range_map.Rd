@@ -8,6 +8,7 @@ create_range_map(
   pa,
   alpha_code,
   year,
+  project_dir = NULL,
   state_shp = NULL,
   title = "Range Map",
   layer = 1L,
@@ -30,6 +31,11 @@ resolve output paths and to look up \code{GAP.RANGE} via
 \code{get_species_info()}.}
 
 \item{year}{Integer or Character. Year inserted into the output path and name.}
+
+\item{project_dir}{Character. Path to the rENM project root. If
+\code{NULL} (default), resolved via \code{\link[rENM.core]{rENM_project_dir}}.
+Pass it explicitly when called from a parallel worker, which re-reads
+\code{.Renviron} and so cannot see a project set with \code{Sys.setenv()}.}
 
 \item{state_shp}{Character. Path to a states/administrative-boundaries
 shapefile. Default resolves to

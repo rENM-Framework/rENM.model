@@ -13,6 +13,8 @@
 #' @param en SpatRaster, Character, or Raster. A suitability raster.
 #' @param alpha_code Character. Species code used to look up \code{GAP.RANGE}
 #'   via \code{get_species_info()}.
+#' @param project_dir Character. Path to the rENM project root. If
+#'   \code{NULL} (default), resolved via \code{\link[rENM.core]{rENM_project_dir}}.
 #' @param state_shp Character. Path to a states/administrative-boundaries
 #'   shapefile. Default resolves to
 #'   \code{<project_dir>/data/shapefiles/tl_2012_us_state/tl_2012_us_state.shp}.
@@ -43,6 +45,7 @@
 #' @export
 plot_suitability <- function(en,
                              alpha_code,
+                             project_dir = NULL,
                              state_shp  = NULL,
                              title      = "Climatic Suitability Map",
                              limits     = c(0, 1),
@@ -53,7 +56,9 @@ plot_suitability <- function(en,
     stop("Package 'terra' is required but not installed.", call. = FALSE)
   }
 
-  project_dir <- rENM_project_dir()
+  if (is.null(project_dir)) {
+    project_dir <- rENM_project_dir()
+  }
 
   if (missing(alpha_code) || !is.character(alpha_code) || !nzchar(alpha_code)) {
     stop("`alpha_code` must be a non-empty character string (e.g., 'casp').")
@@ -72,7 +77,7 @@ plot_suitability <- function(en,
 
   # ---- Look up species info ----
   code <- toupper(alpha_code)
-  si <- get_species_info(code)
+  si <- get_species_info(code, project_dir = project_dir)
   if (is.null(si)) stop("get_species_info() returned NULL for alpha_code: ", code)
   if (!("GAP.RANGE" %in% names(si))) stop("`GAP.RANGE` not found for: ", code)
 

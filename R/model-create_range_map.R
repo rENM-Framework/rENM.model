@@ -19,6 +19,10 @@
 #' @param alpha_code Character. Species code (e.g., \code{"CASP"}), used to
 #'   resolve output paths and to look up \code{GAP.RANGE} via
 #'   \code{get_species_info()}.
+#' @param project_dir Character. Path to the rENM project root. If
+#'   \code{NULL} (default), resolved via \code{\link[rENM.core]{rENM_project_dir}}.
+#'   Pass it explicitly when called from a parallel worker, which re-reads
+#'   \code{.Renviron} and so cannot see a project set with \code{Sys.setenv()}.
 #' @param year Integer or Character. Year inserted into the output path and name.
 #' @param state_shp Character. Path to a states/administrative-boundaries
 #'   shapefile. Default resolves to
@@ -57,6 +61,7 @@
 create_range_map <- function(pa,
                              alpha_code,
                              year,
+                             project_dir = NULL,
                              state_shp  = NULL,
                              title      = "Range Map",
                              layer      = 1L,
@@ -78,7 +83,15 @@ create_range_map <- function(pa,
     stop("`alpha_code` must be a non-empty character string (e.g., 'casp').")
   }
 
-  project_dir <- rENM_project_dir()
+  # Taken from the caller when given. create_ensemble_model() calls this
+  # from a PSOCK worker, and a worker re-reads .Renviron at startup, so
+  # resolving the project here ignored the caller's project_dir: a run
+  # against a second project read its shapefiles from the first and wrote
+  # its range maps there, creating a runs/<CODE>/ tree in a project nobody
+  # had asked it to touch.
+  if (is.null(project_dir)) {
+    project_dir <- rENM_project_dir()
+  }
 
   # ---- Resolve default state shapefile ----
   if (is.null(state_shp)) {
@@ -98,7 +111,7 @@ create_range_map <- function(pa,
 
   code <- toupper(alpha_code)
 
-  si <- get_species_info(code)
+  si <- get_species_info(code, project_dir = project_dir)
   if (is.null(si)) stop("get_species_info() returned NULL for alpha_code: ", code)
   if (!("GAP.RANGE" %in% names(si))) stop("`GAP.RANGE` column not found for alpha_code: ", code)
 

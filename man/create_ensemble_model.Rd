@@ -17,7 +17,8 @@ create_ensemble_model(
   io = c("raster", "terra"),
   overwrite = TRUE,
   verbose = TRUE,
-  seed = NULL
+  seed = NULL,
+  project_dir = NULL
 )
 }
 \arguments{
@@ -82,6 +83,12 @@ reproducible. Seeding here rather than in the caller means the result
 does not depend on which parallel worker runs the year, since
 \code{create_timeseries()} dispatches years with load balancing.
 \code{NULL} (default) leaves the generator untouched.}
+
+\item{project_dir}{Character. Path to the rENM project root. If
+\code{NULL} (default), resolved via \code{\link[rENM.core]{rENM_project_dir}}.
+Pass it explicitly when fitting in a parallel worker: a worker re-reads
+\code{.Renviron} at startup and so cannot see a project directory the
+parent set with \code{Sys.setenv()}.}
 }
 \value{
 Invisibly returns a List with structured elements:

@@ -7,6 +7,7 @@
 plot_suitability(
   en,
   alpha_code,
+  project_dir = NULL,
   state_shp = NULL,
   title = "Climatic Suitability Map",
   limits = c(0, 1),
@@ -19,6 +20,9 @@ plot_suitability(
 
 \item{alpha_code}{Character. Species code used to look up \code{GAP.RANGE}
 via \code{get_species_info()}.}
+
+\item{project_dir}{Character. Path to the rENM project root. If
+\code{NULL} (default), resolved via \code{\link[rENM.core]{rENM_project_dir}}.}
 
 \item{state_shp}{Character. Path to a states/administrative-boundaries
 shapefile. Default resolves to

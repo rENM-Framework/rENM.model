@@ -1,4 +1,20 @@
 # rENM.model 0.2.0.9000
+* `create_ensemble_model()`, `create_range_map()` and `plot_suitability()`
+  gained a `project_dir` argument, and `create_timeseries()` now passes its
+  own down to all three. Each previously resolved the project itself with
+  `rENM_project_dir()`. That is wrong inside a parallel worker: a PSOCK
+  worker is a fresh R process that reads `.Renviron` at startup, which
+  overwrites any `RENM_PROJECT_DIR` the parent set with `Sys.setenv()`.
+  `create_timeseries(project_dir = )` was therefore honoured for its own
+  paths and its log but not for the fitting, so a run against a second
+  project read its occurrences from the first and failed with "Occurrences
+  file not found" naming a directory the caller never asked for.
+  `create_range_map()` was worse, because it writes as well as reads: it
+  put nine years of range maps into a `runs/<CODE>/` tree in the wrong
+  project. Found by running the pipeline against a sandbox copy of the
+  published v0.1.0 example dataset, which is exactly the case the argument
+  exists for. `NULL` keeps the previous behaviour, so no existing caller
+  changes. The argument is now true for the step that does the work.
 
 * `create_ensemble_model()` now draws 10 background points per usable
   presence in each bin (new argument `bg_ratio`, default `10`) instead of a
