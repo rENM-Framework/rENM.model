@@ -1,4 +1,4 @@
-# rENM.model 0.2.0.9000
+# rENM.model 0.2.0
 * `create_ensemble_model()`, `create_range_map()` and `plot_suitability()`
   gained a `project_dir` argument, and `create_timeseries()` now passes its
   own down to all three. Each previously resolved the project itself with
