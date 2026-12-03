@@ -1,6 +1,6 @@
 # MIT License
 
-Copyright (c) 2026 rENM authors
+Copyright (c) 2026 John L. Schnase and Collaborators
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
