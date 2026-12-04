@@ -1,6 +1,6 @@
 # rENM.model
 
-![rENM](https://img.shields.io/badge/rENM-framework-blue) ![module](https://img.shields.io/badge/module-model-informational)[![DOI](https://zenodo.org/badge/doi/10.5281/zenodo.20797840.svg)](https://doi.org/10.5281/zenodo.20797840)
+![rENM](https://img.shields.io/badge/rENM-framework-blue) ![module](https://img.shields.io/badge/module-model-informational)[![DOI](https://zenodo.org/badge/doi/10.5281/zenodo.20797839.svg)](https://doi.org/10.5281/zenodo.20797839)
 
 **Modeling and reconstruction engine for the rENM Framework**
 
@@ -31,7 +31,7 @@ This package depends on `rENM.core` for project-directory resolution and species
 
 ``` r
 # From GitHub
-remotes::install_github("rENM-Framework/rENM.model")
+remotes::install_github("rENM-Framework/rENM.model@v0.2.0")
 
 # From a local source directory
 remotes::install_local("rENM.model")
